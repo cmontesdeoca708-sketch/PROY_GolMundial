@@ -1,0 +1,69 @@
+.stats-resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.stats-resumen__item {
+  padding: 18px;
+  text-align: center;
+}
+
+.stats-resumen__valor {
+  display: block;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--pitch-800);
+  margin-bottom: 4px;
+}
+
+.tablas-grupos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.tabla-grupo {
+  padding: 16px;
+}
+
+.tabla-grupo__titulo {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.tabla-grupo__tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.tabla-grupo__tabla th {
+  text-align: center;
+  color: var(--ink-dim);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  padding-bottom: 6px;
+}
+
+.tabla-grupo__tabla th:first-child {
+  text-align: left;
+}
+
+.tabla-grupo__tabla td {
+  text-align: center;
+  padding: 6px 2px;
+  border-top: 1px solid var(--paper-dim);
+}
+
+.tabla-grupo__equipo {
+  text-align: left !important;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+.tabla-grupo__pts {
+  font-weight: 700;
+  color: var(--pitch-700);
+}

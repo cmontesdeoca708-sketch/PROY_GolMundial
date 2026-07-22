@@ -1,0 +1,60 @@
+@model List<PartidoDTO>
+@{
+    ViewData["Title"] = "Calendario de partidos";
+    var usuario = ViewBag.UsuarioActual as UsuarioResponseDTO;
+    var estaAutenticado = usuario != null;
+    var grupos = ViewBag.Grupos as List<GrupoDTO> ?? new List<GrupoDTO>();
+    var misPartidosApostados = ViewBag.MisPartidosApostados as HashSet<int> ?? new HashSet<int>();
+    
+    var filtroGrupo = Context.Request.Query["grupo"].ToString();
+    var filtroEstado = Context.Request.Query["estado"].ToString();
+}
+
+<div>
+    <h1 class="page-title">Calendario de partidos</h1>
+    <p class="page-subtitle">
+        Fase de grupos de la Copa Mundial FIFA 2026. Consulta fechas, sedes y
+        cuotas de cada partido.
+    </p>
+
+    <form method="get" class="card" style="padding: 16px; margin-bottom: 20px; display: flex; gap: 16px; flex-wrap: wrap;">
+        <div style="min-width: 160px;">
+            <label class="label">Grupo</label>
+            <select name="grupo" class="input" onchange="this.form.submit()">
+                <option value="">Todos</option>
+                @foreach (var g in grupos)
+                {
+                    <option value="@g.Codigo" selected="@(filtroGrupo == g.Codigo ? "selected" : null)">@g.Nombre</option>
+                }
+            </select>
+        </div>
+        <div style="min-width: 160px;">
+            <label class="label">Estado</label>
+            <select name="estado" class="input" onchange="this.form.submit()">
+                <option value="">Todos</option>
+                <option value="PROGRAMADO" selected="@(filtroEstado == "PROGRAMADO" ? "selected" : null)">Programados</option>
+                <option value="FINALIZADO" selected="@(filtroEstado == "FINALIZADO" ? "selected" : null)">Finalizados</option>
+            </select>
+        </div>
+    </form>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alerta alerta--error">@TempData["ErrorMessage"]</div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="partidos-grid">
+            @foreach (var p in Model)
+            {
+                ViewData["RenderWidget"] = p.Estado == "PROGRAMADO";
+                <partial name="_PartidoCard" model="p" view-data="ViewData" />
+            }
+        </div>
+    }
+    else
+    {
+        <div class="estado-vacio">No hay partidos con esos filtros.</div>
+    }
+</div>

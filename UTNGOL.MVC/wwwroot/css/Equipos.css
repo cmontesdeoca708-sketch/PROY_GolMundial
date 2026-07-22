@@ -1,0 +1,50 @@
+.equipos-grupo {
+  margin-bottom: 28px;
+}
+
+.equipos-grupo__titulo {
+  font-size: 15px;
+  color: var(--ink-dim);
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.equipos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.equipo-card {
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.equipo-card__tag {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--pitch-900);
+  color: var(--gold-100);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.equipo-card__nombre {
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.equipo-card__meta {
+  font-size: 11.5px;
+  color: var(--ink-dim);
+  margin-top: 2px;
+}

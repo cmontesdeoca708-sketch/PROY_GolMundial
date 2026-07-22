@@ -1,0 +1,86 @@
+@using System.Text.Json
+@model List<JsonElement>
+@{
+    ViewData["Title"] = "Mis Predicciones";
+    var usuario = ViewBag.UsuarioActual as UsuarioResponseDTO;
+    var partidosPorId = ViewBag.PartidosPorId as Dictionary<int, PartidoDTO> ?? new Dictionary<int, PartidoDTO>();
+
+    string ObtenerLabelEstado(string estado) => estado switch
+    {
+        "PENDIENTE" => "Pendiente",
+        "GANADA" => "Ganada",
+        "PERDIDA" => "Perdida",
+        _ => estado
+    };
+
+    string ObtenerLabelResultado(string resultado) => resultado switch
+    {
+        "A" => "Gana local",
+        "N" => "Empate",
+        "B" => "Gana visitante",
+        _ => resultado
+    };
+}
+
+<div>
+    <div class="predicciones-header">
+        <div>
+            <h1 class="page-title">Mis predicciones</h1>
+            <p class="page-subtitle">
+                Historial de tus predicciones y su estado.
+            </p>
+        </div>
+        <div class="card predicciones-saldo">
+            <span style="font-size: 20px; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: var(--bg-surface); border-radius: 50%; color: var(--gold-base);">🪙</span>
+            <div>
+                <div class="predicciones-saldo__valor mono">@(usuario?.Saldo ?? 0) UGC</div>
+                <div class="predicciones-saldo__label">Tu saldo actual</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alerta alerta--ok" style="margin-bottom: 20px;">
+        Para hacer una nueva predicción, ve al 
+        <a href="/Partidos" style="font-weight: 700;">calendario de partidos</a>.
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alerta alerta--error">@TempData["ErrorMessage"]</div>
+    }
+
+    @if (Model != null)
+    {
+        <div class="card">
+            @foreach (var pred in Model)
+            {
+                var partidoId = pred.GetProperty("partidoId").GetInt32();
+                var partido = partidosPorId.GetValueOrDefault(partidoId);
+                var partidoNombre = partido != null 
+                    ? $"{partido.SeleccionLocal} vs {partido.SeleccionVisitante}" 
+                    : $"Partido #{pred.GetProperty("partidoId").GetInt32()}";
+
+                <div class="prediccion-fila">
+                    <div>
+                        <div class="prediccion-fila__partido">@partidoNombre</div>
+                        <div class="prediccion-fila__meta">
+                            Predicción: @ObtenerLabelResultado(pred.GetProperty("resultadoPronosticado").GetString() ?? "")
+                            &middot; Cuota @pred.GetProperty("cuotaAplicada").GetDouble()
+                        </div>
+                    </div>
+                    <div class="mono prediccion-fila__monto">@pred.GetProperty("monto").GetDecimal() UGC</div>
+                    <span class="badge badge--@(pred.GetProperty("estado").GetString()?.ToLower())">
+                        @ObtenerLabelEstado(pred.GetProperty("estado").GetString() ?? "")
+                    </span>
+                </div>
+            }
+
+            @if (!Model.Any())
+            {
+                <div class="estado-vacio">
+                    Todavía no hiciste ninguna predicción.
+                </div>
+            }
+        </div>
+    }
+</div>

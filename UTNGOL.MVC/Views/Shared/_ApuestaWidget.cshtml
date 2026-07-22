@@ -1,0 +1,45 @@
+@model PartidoDTO
+@{
+    var yaApostado = (bool)(ViewData["YaApostado"] ?? false);
+}
+
+@if (yaApostado)
+{
+    <div class="apuesta-widget apuesta-widget--hecha">
+        Ya registraste tu predicción para este partido.
+    </div>
+}
+else
+{
+    <div class="apuesta-widget">
+        <form asp-controller="Predicciones" asp-action="Crear" method="post" style="width: 100%;">
+            <input type="hidden" name="partidoId" value="@Model.Id" />
+            <input type="hidden" name="cuotaLocal" value="@Model.Cuotas?.Local" />
+            <input type="hidden" name="cuotaEmpate" value="@Model.Cuotas?.Empate" />
+            <input type="hidden" name="cuotaVisitante" value="@Model.Cuotas?.Visitante" />
+
+            <div class="apuesta-widget__opciones">
+                <button type="submit" name="resultado" value="A" class="apuesta-widget__opcion">
+                    Gana local
+                </button>
+                <button type="submit" name="resultado" value="N" class="apuesta-widget__opcion">
+                    Empate
+                </button>
+                <button type="submit" name="resultado" value="B" class="apuesta-widget__opcion">
+                    Gana visitante
+                </button>
+            </div>
+
+            <div class="apuesta-widget__monto" style="margin-top: 10px;">
+                <input type="number" name="monto" min="1" class="input" placeholder="Monto en UGC" required style="flex: 1;" />
+                <!-- Nota: En MVC puro sin JS, se confirma al hacer click en las opciones de arriba o se necesita JS para seleccionar. -->
+                <!-- Para simplificar, asumimos que el usuario llena el monto y hace click en una opción que envía el form. -->
+            </div>
+            
+            @if (TempData[$"ErrorApostar_{Model.Id}"] != null)
+            {
+                <div class="apuesta-widget__error" style="margin-top: 10px;">@TempData[$"ErrorApostar_{Model.Id}"]</div>
+            }
+        </form>
+    </div>
+}

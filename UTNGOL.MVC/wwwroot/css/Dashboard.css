@@ -1,0 +1,34 @@
+.hero-mundial {
+  background: linear-gradient(135deg, var(--pitch-900), var(--pitch-700));
+  border-radius: var(--radius-lg);
+  padding: 40px;
+  color: var(--white);
+  margin-bottom: 32px;
+}
+
+.hero-mundial .page-title,
+.hero-mundial h1 {
+  color: var(--white);
+}
+
+.hero-mundial .page-subtitle {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.dashboard__header-fila {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.dashboard__ver-todos {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--pitch-700);
+  text-decoration: none;
+}
+
+.dashboard__ver-todos:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,283 @@
+/* ============================================================
+   UTN GolMundial 2026 — Sistema de diseño
+   ------------------------------------------------------------
+   Paleta: cancha nocturna + marcador de estadio + moneda dorada.
+   Tipografía: Oswald (condensada, para títulos y marcador) +
+   Inter (texto) + Roboto Mono (códigos de apuesta y saldo,
+   estilo "display" de estadio con tabular-nums).
+   ============================================================ */
+
+:root {
+  /* Color */
+  --pitch-900: #0a2f22;
+  --pitch-800: #0f3d2c;
+  --pitch-700: #155238;
+  --pitch-600: #1e7a46;
+  --pitch-500: #2c9a5c;
+
+  --gold-500: #e7b33c;
+  --gold-600: #c9962a;
+  --gold-100: #fbecc7;
+
+  --paper: #f7f4ec;
+  --paper-dim: #efe9da;
+  --ink: #14201a;
+  --ink-dim: #4b5a52;
+  --line: #d9d2bf;
+
+  --win: #1e7a46;
+  --loss: #b8452e;
+  --pending: #9a8a4f;
+
+  --white: #ffffff;
+
+  /* Type */
+  --font-display: "Oswald", "Arial Narrow", sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
+
+  /* Radius / shadow */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-card: 0 1px 2px rgba(10, 47, 34, 0.06), 0 8px 24px -12px rgba(10, 47, 34, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 0;
+  color: var(--pitch-900);
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold-500);
+  outline-offset: 2px;
+}
+
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ── Utilidades compartidas ─────────────────────────────── */
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.badge--pendiente {
+  background: #f4edd6;
+  color: var(--pending);
+}
+
+.badge--ganada {
+  background: #e3f3e8;
+  color: var(--win);
+}
+
+.badge--perdida {
+  background: #fbe7e2;
+  color: var(--loss);
+}
+
+.badge--programado {
+  background: var(--paper-dim);
+  color: var(--ink-dim);
+}
+
+.badge--finalizado {
+  background: var(--pitch-900);
+  color: var(--gold-100);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 10px 18px;
+  font-weight: 600;
+  font-size: 14px;
+  transition: transform 0.06s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn--primary {
+  background: var(--gold-500);
+  color: var(--pitch-900);
+}
+
+.btn--primary:hover {
+  background: var(--gold-600);
+}
+
+.btn--dark {
+  background: var(--pitch-900);
+  color: var(--white);
+}
+
+.btn--dark:hover {
+  background: var(--pitch-800);
+}
+
+.btn--outline {
+  background: transparent;
+  border: 1.5px solid var(--pitch-900);
+  color: var(--pitch-900);
+}
+
+.btn--outline:hover {
+  background: var(--pitch-900);
+  color: var(--white);
+}
+
+.btn--danger {
+  background: var(--loss);
+  color: var(--white);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line);
+  background: var(--white);
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.input:focus {
+  border-color: var(--pitch-600);
+}
+
+.label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+  margin-bottom: 6px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.page-title {
+  font-size: 28px;
+  margin-bottom: 4px;
+}
+
+.page-subtitle {
+  color: var(--ink-dim);
+  font-family: var(--font-body);
+  text-transform: none;
+  letter-spacing: normal;
+  margin-bottom: 24px;
+}
+
+.alerta {
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.alerta--error {
+  background: #fbe7e2;
+  color: var(--loss);
+  border: 1px solid #f0c3b6;
+}
+
+.alerta--ok {
+  background: #e3f3e8;
+  color: var(--win);
+  border: 1px solid #bfe4cc;
+}
+
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--paper-dim);
+  border-top-color: var(--pitch-600);
+  border-radius: 50%;
+  animation: girar 0.7s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.estado-vacio {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--ink-dim);
+}

@@ -1,0 +1,80 @@
+@using System.Text.Json
+@model List<JsonElement>
+@{
+    ViewData["Title"] = "Ranking";
+    var usuarios = ViewBag.Usuarios as List<UsuarioResponseDTO> ?? new List<UsuarioResponseDTO>();
+    var filas = new List<dynamic>();
+
+    if (Model != null)
+    {
+        var ordenado = Model
+            .Select(r => new
+            {
+                UsuarioId = r.GetProperty("usuarioId").GetInt32(),
+                PrediccionesGanadas = r.GetProperty("prediccionesGanadas").GetInt32(),
+                PrediccionesTotales = r.GetProperty("prediccionesTotales").GetInt32(),
+                SaldoActual = r.GetProperty("saldoActual").GetDecimal()
+            })
+            .OrderByDescending(r => r.PrediccionesGanadas)
+            .ThenByDescending(r => r.SaldoActual)
+            .Select((r, i) => new
+            {
+                PosicionCalculada = i + 1,
+                Username = usuarios.FirstOrDefault(u => u.Id == r.UsuarioId)?.Username ?? $"Usuario #{r.UsuarioId}",
+                r.PrediccionesGanadas,
+                r.PrediccionesTotales,
+                r.SaldoActual
+            })
+            .ToList();
+            
+        filas.AddRange(ordenado);
+    }
+}
+
+<div>
+    <h1 class="page-title">Ranking de jugadores</h1>
+    <p class="page-subtitle">
+        Los mejores predictores del torneo, según predicciones ganadas y
+        UTNGolCoin acumulados.
+    </p>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alerta alerta--error">@TempData["ErrorMessage"]</div>
+    }
+
+    @if (Model != null)
+    {
+        <div class="card ranking-tabla">
+            <div class="ranking-fila ranking-fila--encabezado">
+                <span>#</span>
+                <span>Jugador</span>
+                <span>Ganadas / Totales</span>
+                <span>Rendimiento</span>
+                <span>Saldo</span>
+            </div>
+            
+            @foreach (var f in filas)
+            {
+                <div class="ranking-fila">
+                    <span class="ranking-fila__posicion">@f.PosicionCalculada</span>
+                    <span class="ranking-fila__nombre">@f.Username</span>
+                    <span class="mono">
+                        @f.PrediccionesGanadas / @f.PrediccionesTotales
+                    </span>
+                    <span class="mono">
+                        @(f.PrediccionesTotales > 0 ? Math.Round((double)f.PrediccionesGanadas / f.PrediccionesTotales * 100) : 0)%
+                    </span>
+                    <span class="ranking-fila__saldo mono">
+                        <span style="font-size: 14px; margin-right: 4px;">🪙</span> @f.SaldoActual
+                    </span>
+                </div>
+            }
+
+            @if (!filas.Any())
+            {
+                <div class="estado-vacio">Todavía no hay datos de ranking.</div>
+            }
+        </div>
+    }
+</div>

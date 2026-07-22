@@ -1,0 +1,61 @@
+@model List<UsuarioResponseDTO>
+@{
+    ViewData["Title"] = "Aplicar Bono";
+    var saldos = ViewBag.Saldos as Dictionary<int, decimal?> ?? new Dictionary<int, decimal?>();
+    var enBancarrota = Model?.Where(u => saldos.ContainsKey(u.Id) && saldos[u.Id] == 0m).ToList() ?? new List<UsuarioResponseDTO>();
+}
+
+<div>
+    <h1 class="page-title">Aplicar bono anti-bancarrota</h1>
+    <p class="page-subtitle">
+        Acredita un bono a todos los clientes con saldo en 0 UGC, para que
+        puedan seguir participando del torneo.
+    </p>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alerta alerta--error">@TempData["ErrorMessage"]</div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alerta alerta--ok">@TempData["SuccessMessage"]</div>
+    }
+
+    <div class="card" style="padding: 24px; margin-bottom: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+            <div>
+                <div class="label">Clientes en bancarrota (saldo = 0)</div>
+                <div style="font-size: 28px; font-weight: 700; color: var(--pitch-800);">
+                    @enBancarrota.Count
+                </div>
+            </div>
+            <form method="post" action="/Admin/Bono/AplicarBono" style="margin: 0;">
+                <button type="submit" class="btn btn--primary" @(enBancarrota.Count == 0 ? "disabled" : "")>
+                    Aplicar bono a todos
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card admin-tabla">
+        <div class="admin-tabla-fila admin-tabla-fila--encabezado" style="grid-template-columns: 60px 1.5fr 1fr;">
+            <span>ID</span>
+            <span>Cliente</span>
+            <span>Saldo</span>
+        </div>
+        
+        @foreach (var u in enBancarrota)
+        {
+            <div class="admin-tabla-fila" style="grid-template-columns: 60px 1.5fr 1fr;">
+                <span class="mono">@u.Id</span>
+                <span style="font-weight: 600;">@u.Username</span>
+                <span class="mono">0.00 UGC</span>
+            </div>
+        }
+        
+        @if (enBancarrota.Count == 0)
+        {
+            <div class="estado-vacio">Ningún cliente está en bancarrota ahora mismo.</div>
+        }
+    </div>
+</div>

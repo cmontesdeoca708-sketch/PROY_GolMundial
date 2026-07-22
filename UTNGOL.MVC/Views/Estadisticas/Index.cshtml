@@ -1,0 +1,163 @@
+@model List<PartidoDTO>
+@{
+    ViewData["Title"] = "Estadísticas";
+
+    // Calcular tablas de posiciones
+    var partidos = Model ?? new List<PartidoDTO>();
+    var jugados = partidos.Count(p => p.Estado == "FINALIZADO");
+    var programados = partidos.Count - jugados;
+    var totalGoles = partidos.Where(p => p.Estado == "FINALIZADO").Sum(p => p.GolesLocal + p.GolesVisitante);
+
+    // Clase auxiliar para la tabla
+    var equiposDict = new Dictionary<string, Dictionary<int, dynamic>>(); 
+    // Debido a las limitaciones de dynamic en Razor puro, mejor usamos una clase local o tupla, 
+    // pero Razor en vistas no permite declarar clases facilmente a menos que sea un @functions.
+}
+@functions {
+    public class TablaRow
+    {
+        public int Id { get; set; }
+        public string Nombre { get; set; } = string.Empty;
+        public string Codigo { get; set; } = string.Empty;
+        public int PJ { get; set; }
+        public int G { get; set; }
+        public int E { get; set; }
+        public int P { get; set; }
+        public int GF { get; set; }
+        public int GC { get; set; }
+        public int DG => GF - GC;
+        public int Pts => G * 3 + E;
+    }
+}
+@{
+    var tablas = new Dictionary<string, Dictionary<int, TablaRow>>();
+
+    foreach (var p in partidos.Where(x => x.Estado == "FINALIZADO"))
+    {
+        if (!tablas.ContainsKey(p.Grupo)) tablas[p.Grupo] = new Dictionary<int, TablaRow>();
+        var grupo = tablas[p.Grupo];
+
+        if (!grupo.ContainsKey(p.SeleccionLocalId))
+            grupo[p.SeleccionLocalId] = new TablaRow { Id = p.SeleccionLocalId, Nombre = p.SeleccionLocal, Codigo = p.SeleccionLocal.Length >= 3 ? p.SeleccionLocal.Substring(0, 3).ToUpper() : p.SeleccionLocal };
+        if (!grupo.ContainsKey(p.SeleccionVisitanteId))
+            grupo[p.SeleccionVisitanteId] = new TablaRow { Id = p.SeleccionVisitanteId, Nombre = p.SeleccionVisitante, Codigo = p.SeleccionVisitante.Length >= 3 ? p.SeleccionVisitante.Substring(0, 3).ToUpper() : p.SeleccionVisitante };
+
+        var local = grupo[p.SeleccionLocalId];
+        var visitante = grupo[p.SeleccionVisitanteId];
+
+        local.PJ++;
+        visitante.PJ++;
+        local.GF += p.GolesLocal ?? 0;
+        local.GC += p.GolesVisitante ?? 0;
+        visitante.GF += p.GolesVisitante ?? 0;
+        visitante.GC += p.GolesLocal ?? 0;
+
+        if (p.GolesLocal > p.GolesVisitante)
+        {
+            local.G++;
+            visitante.P++;
+        }
+        else if (p.GolesLocal < p.GolesVisitante)
+        {
+            visitante.G++;
+            local.P++;
+        }
+        else
+        {
+            local.E++;
+            visitante.E++;
+        }
+    }
+
+    var resultadoTablas = new Dictionary<string, List<TablaRow>>();
+    foreach (var k in tablas.Keys)
+    {
+        resultadoTablas[k] = tablas[k].Values
+            .OrderByDescending(x => x.Pts)
+            .ThenByDescending(x => x.DG)
+            .ThenByDescending(x => x.GF)
+            .ToList();
+    }
+}
+
+<div>
+    <h1 class="page-title">Estadísticas del torneo</h1>
+    <p class="page-subtitle">
+        Acceso libre para invitados: resumen general y tablas de posiciones
+        por grupo, calculadas con los resultados oficiales.
+    </p>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alerta alerta--error">@TempData["ErrorMessage"]</div>
+    }
+
+    @if (Model != null)
+    {
+        <div class="stats-resumen">
+            <div class="card stats-resumen__item">
+                <span class="mono stats-resumen__valor">@partidos.Count</span>
+                <span class="label">Partidos totales</span>
+            </div>
+            <div class="card stats-resumen__item">
+                <span class="mono stats-resumen__valor">@jugados</span>
+                <span class="label">Jugados</span>
+            </div>
+            <div class="card stats-resumen__item">
+                <span class="mono stats-resumen__valor">@programados</span>
+                <span class="label">Por jugarse</span>
+            </div>
+            <div class="card stats-resumen__item">
+                <span class="mono stats-resumen__valor">@totalGoles</span>
+                <span class="label">Goles anotados</span>
+            </div>
+        </div>
+
+        <h2 style="font-size: 18px; margin: 28px 0 14px;">Tablas de posiciones</h2>
+
+        @if (!resultadoTablas.Any())
+        {
+            <div class="estado-vacio">
+                Todavía no hay partidos finalizados para calcular tablas.
+            </div>
+        }
+        else
+        {
+            <div class="tablas-grupos">
+                @foreach (var grupo in resultadoTablas.Keys.OrderBy(k => k))
+                {
+                    <div class="card tabla-grupo">
+                        <h3 class="tabla-grupo__titulo">Grupo @grupo</h3>
+                        <table class="tabla-grupo__tabla">
+                            <thead>
+                                <tr>
+                                    <th>Equipo</th>
+                                    <th>PJ</th>
+                                    <th>G</th>
+                                    <th>E</th>
+                                    <th>P</th>
+                                    <th>DG</th>
+                                    <th>Pts</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var e in resultadoTablas[grupo])
+                                {
+                                    <tr>
+                                        <td class="tabla-grupo__equipo">@e.Codigo</td>
+                                        <td class="mono">@e.PJ</td>
+                                        <td class="mono">@e.G</td>
+                                        <td class="mono">@e.E</td>
+                                        <td class="mono">@e.P</td>
+                                        <td class="mono">@(e.DG > 0 ? "+" + e.DG : e.DG.ToString())</td>
+                                        <td class="mono tabla-grupo__pts">@e.Pts</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        }
+    }
+</div>

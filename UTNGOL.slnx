@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/UTNGOLAPUESTAS_API/">
+    <Project Path="UTNGOLAPUESTAS_API/ProyectoUTNGOLApi.csproj" />
+  </Folder>
+  <Project Path="UTNGOL.Web/UTNGOL.Web.csproj" />
+</Solution>

@@ -1,0 +1,61 @@
+@model List<PartidoDTO>
+@{
+    ViewData["Title"] = "Dashboard";
+    var usuario = ViewBag.UsuarioActual as UsuarioResponseDTO;
+    var estaAutenticado = usuario != null;
+    var misPartidosApostados = ViewBag.MisPartidosApostados as HashSet<int> ?? new HashSet<int>();
+}
+
+<div>
+    <section class="hero-mundial">
+        <div>
+            <span class="badge badge--programado">Copa Mundial FIFA 2026</span>
+            <h1 class="page-title" style="font-size: 34px; margin-top: 10px;">
+                Predice. Suma UTNGolCoin. Sube en el ranking.
+            </h1>
+            <p class="page-subtitle" style="max-width: 560px;">
+                Consulta el calendario, los equipos y las estadísticas del Mundial
+                2026, y si tienes cuenta, juega tus predicciones 1X2 con
+                UTNGolCoin — la moneda ficticia de la plataforma.
+            </p>
+            @if (!estaAutenticado)
+            {
+                <div style="display: flex; gap: 12px; margin-top: 8px;">
+                    <a href="/Cuenta/Registro" class="btn btn--primary">
+                        Crear cuenta gratis
+                    </a>
+                    <a href="/Partidos" class="btn btn--outline">
+                        Ver calendario
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+
+    <div class="dashboard__header-fila">
+        <h2 style="font-size: 20px;">Próximos partidos</h2>
+        <a href="/Partidos" class="dashboard__ver-todos">
+            Ver calendario completo &rarr;
+        </a>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alerta alerta--error">@TempData["ErrorMessage"]</div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="partidos-grid">
+            @foreach (var p in Model.Take(6))
+            {
+                ViewData["RenderWidget"] = true;
+                <partial name="_PartidoCard" model="p" view-data="ViewData" />
+            }
+        </div>
+    }
+    else if (Model != null && !Model.Any())
+    {
+        <div class="estado-vacio">No hay partidos programados por ahora.</div>
+    }
+</div>

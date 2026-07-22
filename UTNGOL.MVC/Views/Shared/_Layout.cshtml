@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - UTNGOL</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/index.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Navbar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Footer.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/PartidoCard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ApuestaWidget.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Equipos.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Estadisticas.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Ranking.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Predicciones.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Auth.css" asp-append-version="true" />
+</head>
+<body>
+    @{ var usuario = ViewBag.UsuarioActual as UsuarioResponseDTO; }
+    
+    <header class="navbar">
+      <div class="container navbar__inner">
+        <a href="/" class="navbar__brand">
+          <span class="navbar__ball">⚽</span>
+          <span class="navbar__brand-text">
+            UTN GOL
+            <br />
+            MUNDIAL 2026
+          </span>
+        </a>
+
+        <nav class="navbar__links">
+            <a href="/" class="navbar__link @(Context.Request.Path == "/" ? "navbar__link--active" : "")">Dashboard</a>
+            <a href="/Partidos" class="navbar__link @(Context.Request.Path.StartsWithSegments("/Partidos") ? "navbar__link--active" : "")">Partidos</a>
+            <a href="/Equipos" class="navbar__link @(Context.Request.Path.StartsWithSegments("/Equipos") ? "navbar__link--active" : "")">Equipos</a>
+            <a href="/Predicciones" class="navbar__link @(Context.Request.Path.StartsWithSegments("/Predicciones") ? "navbar__link--active" : "")">Predicciones</a>
+            <a href="/Ranking" class="navbar__link @(Context.Request.Path.StartsWithSegments("/Ranking") ? "navbar__link--active" : "")">Ranking</a>
+            <a href="/Estadisticas" class="navbar__link @(Context.Request.Path.StartsWithSegments("/Estadisticas") ? "navbar__link--active" : "")">Estadísticas</a>
+            <a href="/Reglamento" class="navbar__link @(Context.Request.Path.StartsWithSegments("/Reglamento") ? "navbar__link--active" : "")">Reglamento</a>
+        </nav>
+
+        <div class="navbar__session">
+          @if (usuario != null && usuario.Rol == "Cliente")
+          {
+              <div class="navbar__saldo" title="Tu saldo de UTNGolCoin">
+                <span style="display:inline-block; margin-right:4px;">🪙</span>
+                <span class="mono">@(usuario.Saldo?.ToString("0.00") ?? "0.00")</span> UGC
+              </div>
+              <span class="navbar__usuario">Hola, @usuario.Username</span>
+              <form method="post" action="/Cuenta/Logout" style="display:inline;">
+                  <button type="submit" class="btn btn--outline">Salir</button>
+              </form>
+          }
+          else if (usuario != null && usuario.Rol == "Admin")
+          {
+              <span class="navbar__usuario">Hola, @usuario.Username (Admin)</span>
+              <a href="/Admin/Dashboard" class="btn btn--outline" style="margin-right: 8px;">Panel</a>
+              <form method="post" action="/Admin/Cuenta/Logout" style="display:inline;">
+                  <button type="submit" class="btn btn--outline">Salir</button>
+              </form>
+          }
+          else
+          {
+              <a href="/Cuenta/Login" class="btn btn--outline">Iniciar sesión</a>
+              <a href="/Cuenta/Registro" class="btn btn--primary">Registrarme</a>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main role="main" class="container" style="padding-top: 2rem; padding-bottom: 2rem; min-height: 70vh;">
+        @RenderBody()
+    </main>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <p class="footer__nota">
+          UTNGolCoin es una moneda ficticia y exclusivamente académica, sin
+          valor monetario real. Proyecto integrador — UTN GolMundial 2026.
+        </p>
+        <a href="/Admin/Cuenta/Login" class="footer__admin">
+          Acceso administrativo
+        </a>
+      </div>
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

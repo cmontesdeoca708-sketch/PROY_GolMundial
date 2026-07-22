@@ -1,0 +1,65 @@
+@model List<UsuarioResponseDTO>
+@{
+    ViewData["Title"] = "Gestión de Usuarios";
+}
+
+<div>
+    <div class="admin-toolbar">
+        <div>
+            <h1 class="page-title">Usuarios</h1>
+            <p class="page-subtitle" style="margin-bottom: 0;">
+                Gestión de cuentas. Las cuentas nuevas se crean desde el registro público.
+            </p>
+        </div>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alerta alerta--error">@TempData["ErrorMessage"]</div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alerta alerta--ok">@TempData["SuccessMessage"]</div>
+    }
+
+    <div class="card admin-tabla">
+        <div class="admin-tabla-fila admin-tabla-fila--encabezado" style="grid-template-columns: 60px 1.2fr 1.6fr 1fr auto;">
+            <span>ID</span>
+            <span>Usuario</span>
+            <span>Email</span>
+            <span>Rol</span>
+            <span>Acciones</span>
+        </div>
+        
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var u in Model)
+            {
+                <div class="admin-tabla-fila" style="grid-template-columns: 60px 1.2fr 1.6fr 1fr auto;">
+                    <span class="mono">@u.Id</span>
+                    <span style="font-weight: 600;">@u.Username</span>
+                    <span>@u.Email</span>
+                    <span>
+                        <span class="badge @(u.Rol == "Admin" ? "badge--finalizado" : "badge--programado")">
+                            @u.Rol
+                        </span>
+                    </span>
+                    <span class="admin-tabla-fila__acciones">
+                        <!-- Botón de edición que debería abrir un modal; aquí enviamos a otra vista o usamos JS -->
+                        <!-- Para simplificar, podríamos usar un enlace a Editar -->
+                        <a href="/Admin/Usuarios/Editar/@u.Id" class="btn btn--outline">Editar</a>
+                        
+                        <form method="post" action="/Admin/Usuarios/Eliminar" style="display:inline;" onsubmit="return confirm('¿Estás seguro de que quieres eliminar a @u.Username? Esta acción no se puede deshacer.');">
+                            <input type="hidden" name="id" value="@u.Id" />
+                            <button type="submit" class="btn btn--danger">Eliminar</button>
+                        </form>
+                    </span>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="estado-vacio">No hay usuarios registrados.</div>
+        }
+    </div>
+</div>

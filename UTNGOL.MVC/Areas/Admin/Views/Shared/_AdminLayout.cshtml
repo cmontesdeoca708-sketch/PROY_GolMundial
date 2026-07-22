@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin UTNGOL</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/index.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Admin.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/AdminLayout.css" asp-append-version="true" />
+</head>
+<body>
+    @{ var usuario = ViewBag.UsuarioActual as UsuarioResponseDTO; }
+    <div class="admin-shell">
+      <aside class="admin-sidebar">
+        <div class="admin-sidebar__brand">
+          ⚽ UTN GOL
+          <span>Panel administrativo</span>
+        </div>
+        <nav class="admin-sidebar__nav">
+          <a href="/Admin/Dashboard" class="admin-sidebar__link @(Context.Request.Path.Value?.EndsWith("Dashboard") == true ? "admin-sidebar__link--active" : "")">Resumen</a>
+          <a href="/Admin/Partidos" class="admin-sidebar__link @(Context.Request.Path.StartsWithSegments("/Admin/Partidos") ? "admin-sidebar__link--active" : "")">Calendario</a>
+          <a href="/Admin/Resolucion" class="admin-sidebar__link @(Context.Request.Path.StartsWithSegments("/Admin/Resolucion") ? "admin-sidebar__link--active" : "")">Resolución de eventos</a>
+          <a href="/Admin/Bono" class="admin-sidebar__link @(Context.Request.Path.StartsWithSegments("/Admin/Bono") ? "admin-sidebar__link--active" : "")">Aplicar bono</a>
+          <a href="/Admin/Usuarios" class="admin-sidebar__link @(Context.Request.Path.StartsWithSegments("/Admin/Usuarios") ? "admin-sidebar__link--active" : "")">Usuarios</a>
+        </nav>
+        <div class="admin-sidebar__footer">
+          <div class="admin-sidebar__usuario">@usuario?.Username</div>
+          <form method="post" action="/Admin/Cuenta/Logout" style="width: 100%;">
+            <button type="submit" class="btn btn--outline" style="width: 100%;">Cerrar sesión</button>
+          </form>
+          <a href="/" class="admin-sidebar__volver">
+            ← Ir al sitio público
+          </a>
+        </div>
+      </aside>
+      <main class="admin-content">
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alerta alerta--error" style="margin-bottom: 1rem;">@TempData["ErrorMessage"]</div>
+        }
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alerta alerta--ok" style="margin-bottom: 1rem;">@TempData["SuccessMessage"]</div>
+        }
+        
+        @RenderBody()
+      </main>
+    </div>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

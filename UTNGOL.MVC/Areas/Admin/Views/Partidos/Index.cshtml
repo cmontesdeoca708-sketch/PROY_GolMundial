@@ -1,0 +1,71 @@
+@model List<PartidoDTO>
+@{
+    ViewData["Title"] = "Calendario Admin";
+}
+
+<div>
+    <div class="admin-toolbar">
+        <div>
+            <h1 class="page-title">Calendario</h1>
+            <p class="page-subtitle" style="margin-bottom: 0;">
+                Backend de Estadísticas: alta, edición y baja de partidos.
+            </p>
+        </div>
+        <a href="/Admin/Partidos/Crear" class="btn btn--primary">
+            + Nuevo partido
+        </a>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alerta alerta--error">@TempData["ErrorMessage"]</div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alerta alerta--ok">@TempData["SuccessMessage"]</div>
+    }
+
+    <div class="card admin-tabla">
+        <div class="admin-tabla-fila admin-tabla-fila--encabezado" style="grid-template-columns: 50px 2fr 1fr 1fr 1fr auto;">
+            <span>ID</span>
+            <span>Partido</span>
+            <span>Grupo</span>
+            <span>Fecha (UTC)</span>
+            <span>Estado</span>
+            <span>Acciones</span>
+        </div>
+        
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var p in Model)
+            {
+                <div class="admin-tabla-fila" style="grid-template-columns: 50px 2fr 1fr 1fr 1fr auto;">
+                    <span class="mono">@p.Id</span>
+                    <span>
+                        @p.SeleccionLocal vs @p.SeleccionVisitante
+                    </span>
+                    <span>@p.Grupo</span>
+                    <span class="mono" style="font-size: 12px;">
+                        @p.FechaHoraUtc.ToString("dd MMM HH:mm")
+                    </span>
+                    <span>
+                        <span class="badge badge--@(p.Estado?.ToLower())">@p.Estado</span>
+                    </span>
+                    <span class="admin-tabla-fila__acciones">
+                        @if (p.Estado == "PROGRAMADO")
+                        {
+                            <a href="/Admin/Partidos/CargarResultado/@p.Id" class="btn btn--dark">Cargar resultado</a>
+                        }
+                        
+                        <a href="/Admin/Partidos/Editar/@p.Id" class="btn btn--outline">Editar</a>
+                        
+                        <form method="post" action="/Admin/Partidos/Eliminar" style="display:inline;" onsubmit="return confirm('¿Eliminar partido #@p.Id? Esta acción no se puede deshacer.');">
+                            <input type="hidden" name="id" value="@p.Id" />
+                            <button type="submit" class="btn btn--danger">Eliminar</button>
+                        </form>
+                    </span>
+                </div>
+            }
+        }
+    </div>
+</div>

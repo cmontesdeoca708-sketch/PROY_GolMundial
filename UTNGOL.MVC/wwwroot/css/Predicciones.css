@@ -1,0 +1,55 @@
+.predicciones-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.predicciones-saldo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+}
+
+.predicciones-saldo__valor {
+  font-weight: 700;
+  color: var(--gold-600);
+  font-size: 16px;
+}
+
+.predicciones-saldo__label {
+  font-size: 11px;
+  color: var(--ink-dim);
+}
+
+.prediccion-fila {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.prediccion-fila:last-child {
+  border-bottom: none;
+}
+
+.prediccion-fila__partido {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.prediccion-fila__meta {
+  font-size: 12px;
+  color: var(--ink-dim);
+  margin-top: 2px;
+}
+
+.prediccion-fila__monto {
+  font-weight: 700;
+  color: var(--pitch-700);
+}

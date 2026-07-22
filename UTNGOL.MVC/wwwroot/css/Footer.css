@@ -1,0 +1,32 @@
+.footer {
+  border-top: 1px solid var(--line);
+  margin-top: 48px;
+  padding: 24px 0 32px;
+  background: var(--paper-dim);
+}
+
+.footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer__nota {
+  color: var(--ink-dim);
+  font-size: 12.5px;
+  max-width: 640px;
+  margin: 0;
+}
+
+.footer__admin {
+  font-size: 12px;
+  color: var(--ink-dim);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-dim);
+}
+
+.footer__admin:hover {
+  color: var(--ink);
+}

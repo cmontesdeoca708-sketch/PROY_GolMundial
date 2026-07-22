@@ -1,0 +1,63 @@
+@model List<EquipoDTO>
+@{
+    ViewData["Title"] = "Selecciones";
+    
+    // Filtro de búsqueda implementado en C#
+    var busqueda = Context.Request.Query["q"].ToString()?.ToLower() ?? "";
+    var equiposFiltrados = string.IsNullOrWhiteSpace(busqueda)
+        ? Model
+        : Model.Where(e => e.Pais.ToLower().Contains(busqueda)).ToList();
+        
+    var gruposOrdenados = equiposFiltrados.Select(e => e.Grupo).Distinct().OrderBy(g => g).ToList();
+}
+
+<div>
+    <h1 class="page-title">Selecciones participantes</h1>
+    <p class="page-subtitle">
+        Las 48 selecciones clasificadas a la Copa Mundial FIFA 2026, agrupadas
+        por grupo de fase inicial.
+    </p>
+
+    <form method="get" style="max-width: 320px; margin-bottom: 24px;">
+        <input name="q" class="input" placeholder="Buscar selección…" value="@Context.Request.Query["q"]" onchange="this.form.submit()" />
+    </form>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alerta alerta--error">@TempData["ErrorMessage"]</div>
+    }
+
+    @if (equiposFiltrados != null && equiposFiltrados.Any())
+    {
+        @foreach (var grupo in gruposOrdenados)
+        {
+            <div class="equipos-grupo">
+                <h3 class="equipos-grupo__titulo">Grupo @grupo</h3>
+                <div class="equipos-grid">
+                    @foreach (var e in equiposFiltrados.Where(e => e.Grupo == grupo))
+                    {
+                        <div class="card equipo-card">
+                            <span class="equipo-card__tag">@e.Codigo</span>
+                            <div>
+                                <div class="equipo-card__nombre">@e.Pais</div>
+                                <div class="equipo-card__meta">
+                                    @e.Confederacion
+                                    @if (e.EsAnfitrion)
+                                    {
+                                        <span class="badge badge--finalizado" style="margin-left: 6px;">
+                                            Anfitrión
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="estado-vacio">No se encontraron selecciones.</div>
+    }
+</div>

@@ -1,0 +1,81 @@
+@model PartidoDTO
+@{
+    var finalizado = Model.Estado == "FINALIZADO";
+    string estadoLabel = Model.Estado == "PROGRAMADO" ? "Programado" :
+                         Model.Estado == "FINALIZADO" ? "Finalizado" : Model.Estado;
+}
+
+<div class="partido-card card">
+    <div class="partido-card__header">
+        <span class="badge badge--@(Model.Estado.ToLower())">
+            @estadoLabel
+        </span>
+        <span class="partido-card__meta">
+            Grupo @Model.Grupo &middot; @Model.FechaHoraUtc.ToString("dd MMM HH:mm")
+        </span>
+    </div>
+
+    <div class="partido-card__marcador">
+        <div class="equipo">
+            <span class="equipo__tag">@(Model.SeleccionLocal.Length >= 3 ? Model.SeleccionLocal.Substring(0,3).ToUpper() : Model.SeleccionLocal)</span>
+            <span class="equipo__nombre">@Model.SeleccionLocal</span>
+        </div>
+
+        <div class="partido-card__resultado mono">
+            @if (finalizado)
+            {
+                <span>
+                    @Model.GolesLocal &mdash; @Model.GolesVisitante
+                </span>
+            }
+            else
+            {
+                <span class="partido-card__vs">VS</span>
+            }
+        </div>
+
+        <div class="equipo equipo--derecha">
+            <span class="equipo__tag">@(Model.SeleccionVisitante.Length >= 3 ? Model.SeleccionVisitante.Substring(0,3).ToUpper() : Model.SeleccionVisitante)</span>
+            <span class="equipo__nombre">@Model.SeleccionVisitante</span>
+        </div>
+    </div>
+
+    @if (!finalizado && Model.Cuotas != null)
+    {
+        <div class="partido-card__cuotas">
+            <div>
+                <span class="label">Gana local</span>
+                <span class="mono">@Model.Cuotas.Local.ToString("0.00")</span>
+            </div>
+            <div>
+                <span class="label">Empate</span>
+                <span class="mono">@Model.Cuotas.Empate.ToString("0.00")</span>
+            </div>
+            <div>
+                <span class="label">Gana visitante</span>
+                <span class="mono">@Model.Cuotas.Visitante.ToString("0.00")</span>
+            </div>
+        </div>
+    }
+
+    @* Si se pasan acciones extra, se renderizan aquí *@
+    @if ((bool?)ViewData["RenderWidget"] == true)
+    {
+        <div class="partido-card__acciones">
+            @if (ViewBag.UsuarioActual != null && ViewBag.UsuarioActual.Rol == "Cliente")
+            {
+                var apostados = ViewBag.MisPartidosApostados as HashSet<int>;
+                
+                        var yaApostado = apostados != null && apostados.Contains(Model.Id);
+                ViewData["YaApostado"] = yaApostado;
+                <partial name="_ApuestaWidget" model="Model" view-data="ViewData" />
+            }
+            else if (ViewBag.UsuarioActual == null)
+            {
+                <a href="/Cuenta/Login" class="btn btn--outline" style="width: 100%;">
+                    Inicia sesión para apostar
+                </a>
+            }
+        </div>
+    }
+</div>

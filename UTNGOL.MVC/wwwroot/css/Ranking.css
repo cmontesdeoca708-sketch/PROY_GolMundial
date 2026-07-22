@@ -1,0 +1,44 @@
+.ranking-tabla {
+  overflow: hidden;
+}
+
+.ranking-fila {
+  display: grid;
+  grid-template-columns: 50px 1.4fr 1fr 1fr 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+}
+
+.ranking-fila:last-child {
+  border-bottom: none;
+}
+
+.ranking-fila--encabezado {
+  background: var(--paper-dim);
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+}
+
+.ranking-fila__posicion {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--pitch-700);
+}
+
+.ranking-fila__nombre {
+  font-weight: 600;
+}
+
+.ranking-fila__saldo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--gold-600);
+}

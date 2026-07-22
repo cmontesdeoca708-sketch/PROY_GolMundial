@@ -1,0 +1,20 @@
+namespace ProyectoUTNGOLApi.Models
+{
+    public class Usuario
+    {
+        public int Id { get; set; }
+
+        public string Username { get; set; } = string.Empty;
+
+        public string Email { get; set; } = string.Empty;
+
+        public string PasswordHash { get; set; } = string.Empty;
+
+        /// <summary>
+        /// "Admin" o "Cliente"
+        /// </summary>
+        public string Rol { get; set; } = "Cliente";
+
+        public DateTime FechaCreacion { get; set; } = DateTime.UtcNow;
+    }
+}

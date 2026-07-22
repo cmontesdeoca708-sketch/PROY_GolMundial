@@ -1,0 +1,51 @@
+@{
+    ViewData["Title"] = "Resumen Admin";
+}
+
+<div>
+    <h1 class="page-title">Resumen</h1>
+    <p class="page-subtitle">Panel administrativo de UTN GolMundial 2026.</p>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alerta alerta--error">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="admin-stats">
+        <div class="card admin-stats__item">
+            <span class="mono admin-stats__valor">@ViewBag.TotalUsuarios</span>
+            <span class="label">Clientes registrados</span>
+        </div>
+        <div class="card admin-stats__item">
+            <span class="mono admin-stats__valor">@ViewBag.TotalPartidos</span>
+            <span class="label">Partidos totales</span>
+        </div>
+        <div class="card admin-stats__item">
+            <span class="mono admin-stats__valor">@ViewBag.Programados</span>
+            <span class="label">Programados</span>
+        </div>
+        <div class="card admin-stats__item">
+            <span class="mono admin-stats__valor">@ViewBag.Finalizados</span>
+            <span class="label">Finalizados</span>
+        </div>
+    </div>
+
+    <div class="admin-accesos">
+        <a href="/Admin/Resolucion" class="card admin-acceso">
+            <h3>Resolución de eventos</h3>
+            <p>Finalizá partidos y liquidá las predicciones pendientes.</p>
+        </a>
+        <a href="/Admin/Partidos" class="card admin-acceso">
+            <h3>Calendario</h3>
+            <p>Creá, editá o eliminá partidos del torneo.</p>
+        </a>
+        <a href="/Admin/Bono" class="card admin-acceso">
+            <h3>Aplicar bono</h3>
+            <p>Acreditá el bono anti-bancarrota a los clientes en 0 UGC.</p>
+        </a>
+        <a href="/Admin/Usuarios" class="card admin-acceso">
+            <h3>Usuarios</h3>
+            <p>Gestión CRUD de las cuentas de la plataforma.</p>
+        </a>
+    </div>
+</div>

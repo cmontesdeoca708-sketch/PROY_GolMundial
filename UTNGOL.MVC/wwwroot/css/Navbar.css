@@ -1,0 +1,112 @@
+.navbar {
+  background: var(--pitch-900);
+  border-bottom: 4px solid var(--gold-500);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.navbar__inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 68px;
+}
+
+.navbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--white);
+  flex-shrink: 0;
+}
+
+.navbar__ball {
+  font-size: 26px;
+}
+
+.navbar__brand-text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  color: var(--gold-500);
+}
+
+.navbar__links {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+  overflow-x: auto;
+}
+
+.navbar__link {
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.navbar__link:hover {
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.navbar__link--active {
+  color: var(--pitch-900);
+  background: var(--gold-500);
+}
+
+.navbar__session {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.navbar__saldo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(231, 179, 60, 0.14);
+  border: 1px solid rgba(231, 179, 60, 0.4);
+  color: var(--gold-100);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.navbar__usuario {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .navbar__usuario {
+    display: inline;
+  }
+}
+
+.navbar .btn {
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+.navbar .btn--outline {
+  border-color: rgba(255, 255, 255, 0.5);
+  color: var(--white);
+}
+
+.navbar .btn--outline:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--white);
+}

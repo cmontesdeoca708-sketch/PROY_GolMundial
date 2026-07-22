@@ -1,0 +1,79 @@
+@model List<PartidoDTO>
+@{
+    ViewData["Title"] = "Resolución de Eventos";
+    var liquidados = ViewBag.Liquidados as HashSet<int> ?? new HashSet<int>();
+}
+
+<div>
+    <h1 class="page-title">Resolución de eventos</h1>
+    <p class="page-subtitle">
+        Partidos finalizados según el backend de Estadísticas. Al terminar el
+        evento, se liquidan todas las predicciones pendientes de ese partido
+        y se acredita el premio a los ganadores.
+    </p>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alerta alerta--error">@TempData["ErrorMessage"]</div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alerta alerta--ok">@TempData["SuccessMessage"]</div>
+    }
+
+    <div class="card admin-tabla">
+        <div class="admin-tabla-fila admin-tabla-fila--encabezado" style="grid-template-columns: 50px 2fr 1fr 1fr auto;">
+            <span>ID</span>
+            <span>Partido</span>
+            <span>Resultado</span>
+            <span>Estado liquidación</span>
+            <span>Acción</span>
+        </div>
+        
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var p in Model)
+            {
+                var yaLiquidado = liquidados.Contains(p.Id);
+                
+                <div class="admin-tabla-fila" style="grid-template-columns: 50px 2fr 1fr 1fr auto;">
+                    <span class="mono">@p.Id</span>
+                    <span>
+                        @p.SeleccionLocal vs @p.SeleccionVisitante
+                    </span>
+                    <span class="mono">
+                        @p.GolesLocal &mdash; @p.GolesVisitante
+                    </span>
+                    <span>
+                        @if (yaLiquidado)
+                        {
+                            <span class="badge badge--ganada">Liquidado</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge--pendiente">Pendiente</span>
+                        }
+                    </span>
+                    <span>
+                        <form method="post" action="/Admin/Resolucion/TerminarEvento" style="display:inline;">
+                            <input type="hidden" name="partidoId" value="@p.Id" />
+                            <input type="hidden" name="golesLocal" value="@p.GolesLocal" />
+                            <input type="hidden" name="golesVisitante" value="@p.GolesVisitante" />
+                            <input type="hidden" name="resultadoFinal" value="@p.Resultado1X2" />
+                            
+                            <button type="submit" class="btn btn--dark">
+                                @(yaLiquidado ? "Volver a liquidar" : "Terminar evento")
+                            </button>
+                        </form>
+                    </span>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="estado-vacio">
+                Todavía no hay partidos finalizados. Cargá un resultado desde "Calendario".
+            </div>
+        }
+    </div>
+</div>

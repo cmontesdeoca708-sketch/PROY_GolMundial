@@ -1,0 +1,48 @@
+.apuesta-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.apuesta-widget__opciones {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.apuesta-widget__opcion {
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  border-radius: var(--radius-sm);
+  padding: 8px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-dim);
+}
+
+.apuesta-widget__opcion--activa {
+  border-color: var(--pitch-700);
+  background: var(--pitch-900);
+  color: var(--gold-100);
+}
+
+.apuesta-widget__monto {
+  display: flex;
+  gap: 8px;
+}
+
+.apuesta-widget__monto .input {
+  flex: 1;
+}
+
+.apuesta-widget__error {
+  font-size: 12.5px;
+  color: var(--loss);
+}
+
+.apuesta-widget--hecha {
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-dim);
+  padding: 8px 0;
+}
